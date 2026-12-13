@@ -1,4 +1,4 @@
-"""Referenzen nur für die Tests: Brute-Force-Steinerbaum über alle Steinerpunkt-Mengen, Zufallsgraphen."""
+"""Referenzen nur für die Tests: Brute-Force-Steinerbaum über alle Steinerknoten-Mengen, Zufallsgraphen."""
 
 from itertools import combinations
 
@@ -29,7 +29,7 @@ def random_graph_instance(n, extra, t, seed, integer=False):
 
 
 def brute_steiner(inst):
-    """Kleinste Kosten über alle Steinerpunkt-Mengen X: beschnittener MST des induzierten Teilgraphen G[T + X] (Kernsatz)."""
+    """Kleinste Kosten über alle Steinerknoten-Mengen X: beschnittener MST des induzierten Teilgraphen G[T + X] (Kernsatz)."""
     g = A.Graph(inst)
     ts = set(inst.terminals)
     cands = [v for v in range(inst.n) if v not in ts]

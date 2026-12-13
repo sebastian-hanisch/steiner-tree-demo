@@ -1,4 +1,4 @@
-"""Plotly-Abbildungen: Stadtplan mit Terminals und gesperrten Straßen, Steinerbaum (Steinerpunkte als Rauten), Kou-Markowsky-Berman Schritt für Schritt, Ersparnis-Balken, Aufwandskurve, Sweeps.
+"""Plotly-Abbildungen: Stadtplan mit Terminals und gesperrten Straßen, Steinerbaum (Steinerknoten als Rauten), Kou-Markowsky-Berman Schritt für Schritt, Ersparnis-Balken, Aufwandskurve, Sweeps.
 Achsen sind gesperrt (fixedrange), damit Touch-Geräte beim Scrollen nicht zoomen."""
 
 import plotly.graph_objects as go
@@ -65,7 +65,7 @@ def _terminals(fig, inst, root=True):
 
 
 def _steiner(fig, inst, nodes, branch=None):
-    """Steinerpunkte: Rauten; Verzweigungspunkte (Grad >= 3) orange gefüllt, Durchgangsknoten (Grad 2) hohl."""
+    """Steinerknoten: Rauten; Verzweigungspunkte (Grad >= 3) orange gefüllt, Durchgangsknoten (Grad 2) hohl."""
     nodes = list(nodes)
     if not nodes:
         return
@@ -74,7 +74,7 @@ def _steiner(fig, inst, nodes, branch=None):
     p = [v for v in nodes if v not in branch]
     if b:
         fig.add_trace(go.Scatter(x=[inst.xy[v][0] for v in b], y=[inst.xy[v][1] for v in b], mode="markers", marker=dict(size=13, symbol="diamond", color=STEINER_COLOR, line=dict(width=1.5, color="white")),
-                                 name="Verzweigung (Steinerpunkt)", hoverinfo="skip", showlegend=True))
+                                 name="Verzweigung (Steinerknoten)", hoverinfo="skip", showlegend=True))
     if p:
         fig.add_trace(go.Scatter(x=[inst.xy[v][0] for v in p], y=[inst.xy[v][1] for v in p], mode="markers", marker=dict(size=8, symbol="diamond-open", color=STEINER_COLOR, line=dict(width=1.5)),
                                  name="Durchgang", hoverinfo="skip", showlegend=True))
@@ -88,7 +88,7 @@ def build_instance(inst):
 
 
 def build_tree(inst, edges, steiner, closure=None):
-    """Der Baum in Grün; Steinerpunkte als Rauten. Optional der Spannbaum über die Terminals (Metrik-Abschluss) als gerade graue Linien im Vergleich."""
+    """Der Baum in Grün; Steinerknoten als Rauten. Optional der Spannbaum über die Terminals (Metrik-Abschluss) als gerade graue Linien im Vergleich."""
     fig = go.Figure()
     _streets(fig, inst, blocked=False)
     if closure:

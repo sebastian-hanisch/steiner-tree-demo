@@ -1,6 +1,6 @@
 """Die Instanz dieser Demo: ein Stadtplan als gestörtes Gitter. Kreuzungen sind die Knoten, Straßen zwischen Nachbarn die Kanten (Länge = euklidischer Abstand der leicht verschobenen Kreuzungen);
 ein Anteil der Straßen ist gesperrt (der Plan bleibt zusammenhängend). **Terminals** sind die Kreuzungen, die angeschlossen werden müssen (Depot und Kunden); jede andere Kreuzung ist ein
-möglicher **Steinerpunkt**, an dem sich das Kabel verzweigen darf. Layouts der Terminals: gleichverteilt oder in Gruppen um wenige Mittelpunkte. Ein handgebautes Lehrbuchbeispiel (Plus auf 3 x 3).
+möglicher **Steinerknoten**, an dem sich das Kabel verzweigen darf. Layouts der Terminals: gleichverteilt oder in Gruppen um wenige Mittelpunkte. Ein handgebautes Lehrbuchbeispiel (Plus auf 3 x 3).
 
 Knoten sind von 0 bis n - 1 durchnummeriert (Zeile für Zeile); Kanten (u, v, w) mit u < v, sortiert."""
 
@@ -118,7 +118,7 @@ def generate(side=C.DEFAULT_SIDE, t=C.DEFAULT_T, blocked=C.DEFAULT_BLOCKED, layo
 
 
 def textbook_instance():
-    """Plus auf dem 3 x 3-Gitter (Kantenlänge 1, keine Sperren): Terminals W (Knoten 3), E (5), S (1) und N (7) um die Mitte (Knoten 4). Der Steinerpunkt in der Mitte verbindet alle vier mit Kosten 4; der
+    """Plus auf dem 3 x 3-Gitter (Kantenlänge 1, keine Sperren): Terminals W (Knoten 3), E (5), S (1) und N (7) um die Mitte (Knoten 4). Der Steinerknoten in der Mitte verbindet alle vier mit Kosten 4; der
     Spannbaum über die Terminals kostet 6 (Verhältnis 3/2, das rechtwinklige Maximum)."""
     xy = np.array([[c, r] for r in range(3) for c in range(3)], dtype=float)
     edges = tuple((u, v, 1.0) for u, v in _grid_edges(3))

@@ -147,7 +147,7 @@ def test_quality_experiment_runs_on_demand():
     at = _run(t_slider=5, side_slider=6)
     next(b for b in at.button if b.key == "quality_start").click().run()
     _ok(at)
-    assert {"Steinerpunkte sparen", "KMB optimal", "TM (Depot) optimal", "Lokalsuche optimal"} <= {m.label for m in at.metric}
+    assert {"Steinerknoten sparen", "KMB optimal", "TM (Depot) optimal", "Lokalsuche optimal"} <= {m.label for m in at.metric}
 
 
 def test_time_curve_runs_on_demand():

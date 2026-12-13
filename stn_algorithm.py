@@ -1,10 +1,10 @@
-"""Steiner-Baum in Graphen (STP): gegeben ein Graph mit Kantenlängen und eine Menge von Terminals, gesucht der kürzeste Baum, der alle Terminals verbindet - Zwischenknoten (**Steinerpunkte**) sind frei wählbar.
-NP-schwer; der Spannbaum über die Terminals ist der Sonderfall "keine Steinerpunkte".
+"""Steiner-Baum in Graphen (STP): gegeben ein Graph mit Kantenlängen und eine Menge von Terminals, gesucht der kürzeste Baum, der alle Terminals verbindet - Zwischenknoten (**Steinerknoten**) sind frei wählbar.
+NP-schwer; der Spannbaum über die Terminals ist der Sonderfall "keine Steinerknoten".
 
-**Kernsatz:** jeder Steinerbaum ist ein Baum auf T + X für eine Menge X von Steinerpunkten, also ist OPT = min über X von MST(G[T + X]) (MST des von T + X induzierten Teilgraphen).
+**Kernsatz:** jeder Steinerbaum ist ein Baum auf T + X für eine Menge X von Steinerknoten, also ist OPT = min über X von MST(G[T + X]) (MST des von T + X induzierten Teilgraphen).
 
 Verfahren: **Kou-Markowsky-Berman** (`kmb`, 1981: MST im Metrik-Abschluss über die Terminals, Kanten zu kürzesten Wegen expandieren, MST des Teilgraphen, Nicht-Terminal-Blätter beschneiden; Güte <= 2(1 - 1/t)),
-**Takahashi-Matsuyama** (`takahashi_matsuyama`, 1980: der Baum wächst, jeweils das nächste Terminal über den kürzesten Weg; ebenfalls <= 2(1 - 1/t)), eine **Lokalsuche** über Steinerpunkte (`local_search`: einen
+**Takahashi-Matsuyama** (`takahashi_matsuyama`, 1980: der Baum wächst, jeweils das nächste Terminal über den kürzesten Weg; ebenfalls <= 2(1 - 1/t)), eine **Lokalsuche** über Steinerknoten (`local_search`: einen
 Knoten einfügen oder entfernen, bewertet mit dem MST des induzierten Teilgraphen) und **exakt** nach Dreyfus-Wagner (`dreyfus_wagner`, 1971: dynamische Programmierung über Teilmengen der Terminals, O(3^t * n)).
 Alle deterministisch (Schlüssel: Länge, dann Knotennummern)."""
 
@@ -75,7 +75,7 @@ class Solution:
     method: str
     edges: list                                    # (u, v) mit u < v
     cost: float
-    steiner: list                                  # Steinerpunkte (Knoten des Baums, die keine Terminals sind)
+    steiner: list                                  # Steinerknoten (Knoten des Baums, die keine Terminals sind)
     detail: dict = field(default_factory=dict)
 
 
@@ -124,7 +124,7 @@ def is_steiner_tree(g, edges):
 
 
 def branch_points(edges, terminals):
-    """Nicht-Terminal-Knoten mit Grad >= 3 im Baum: die echten Verzweigungen (Steinerpunkte im engeren Sinn); Steinerknoten mit Grad 2 sind nur Durchgang."""
+    """Nicht-Terminal-Knoten mit Grad >= 3 im Baum: die echten Verzweigungen (Steinerknoten im engeren Sinn); Steinerknoten mit Grad 2 sind nur Durchgang."""
     deg = {}
     for u, v in edges:
         deg[u] = deg.get(u, 0) + 1
@@ -146,7 +146,7 @@ def leaves_are_terminals(g, edges):
 
 
 def closure_mst(g):
-    """MST über die Terminals mit den Abständen des Graphen (Metrik-Abschluss): Kanten (a, b, Abstand). Ohne Steinerpunkt-Optimierung - die Basislinie "nur Terminals"."""
+    """MST über die Terminals mit den Abständen des Graphen (Metrik-Abschluss): Kanten (a, b, Abstand). Ohne Steinerknoten-Optimierung - die Basislinie "nur Terminals"."""
     T = g.terminals
     pairs = sorted((float(g.dist[a, b]), a, b) for i, a in enumerate(T) for b in T[i + 1:])
     uf = UnionFind(g.n, "full")
@@ -211,7 +211,7 @@ def best_takahashi_matsuyama(g):
     return min(sols, key=lambda s: (s.cost, s.detail["root"]))
 
 
-# --- Lokalsuche über Steinerpunkte ----------------------------------------------------------------------------------------------------------------
+# --- Lokalsuche über Steinerknoten ----------------------------------------------------------------------------------------------------------------
 
 
 def induced_tree(g, nodes):
@@ -225,8 +225,8 @@ def induced_tree(g, nodes):
 
 
 def local_search(g, start_nodes):
-    """Lokalsuche: Menge X von Steinerpunkten (Start: `start_nodes`); Kosten(X) = beschnittener MST des induzierten Teilgraphen G[T + X]. Beste Verbesserung je Runde durch Einfügen eines Nachbarknotens
-    von T + X oder Entfernen eines Steinerpunkts, streng fallende Kosten; Ende im lokalen Optimum."""
+    """Lokalsuche: Menge X von Steinerknoten (Start: `start_nodes`); Kosten(X) = beschnittener MST des induzierten Teilgraphen G[T + X]. Beste Verbesserung je Runde durch Einfügen eines Nachbarknotens
+    von T + X oder Entfernen eines Steinerknotens, streng fallende Kosten; Ende im lokalen Optimum."""
     ts = set(g.terminals)
     X = set(start_nodes) - ts
     cur = induced_tree(g, ts | X)

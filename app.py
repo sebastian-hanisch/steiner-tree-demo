@@ -2,7 +2,7 @@
 Sebastian Hanisch - Operations Research und Machine Learning
 
 Achtes Stück der Spannbaum-Reihe der "Konzepte"-Reihe: bisher durften Kanten nur zwischen den Kunden verlaufen. In einem Leitungsnetz darf man aber an Kreuzungen verzweigen, die selbst kein Kunde sind
-(Steinerpunkte) - das kann den Baum kürzer machen. Das Steiner-Baum-Problem in Graphen ist NP-schwer. Gemessen werden die Ersparnis gegenüber dem Spannbaum über die Terminals, die Güte von
+(Steinerknoten) - das kann den Baum kürzer machen. Das Steiner-Baum-Problem in Graphen ist NP-schwer. Gemessen werden die Ersparnis gegenüber dem Spannbaum über die Terminals, die Güte von
 Kou-Markowsky-Berman (1981) und Takahashi-Matsuyama (1980) und einer Lokalsuche gegen das exakte Optimum (Dreyfus-Wagner 1971), der Einfluss von Sperrungen und Gruppierung und der Aufwand des exakten Wegs.
 
 Lauffähig mit: streamlit run app.py
@@ -67,12 +67,12 @@ def num(x):
 st.title("🌿 Steiner-Baum – Verzweigen an Kreuzungen")
 st.markdown(
     """
-**Achtes Stück der Spannbaum-Reihe.** Bisher verliefen die Kanten nur **zwischen den Kunden**. In einem Leitungsnetz darf man aber an **Kreuzungen verzweigen, die selbst kein Kunde sind** - **Steinerpunkte** -, und das kann den
+**Achtes Stück der Spannbaum-Reihe.** Bisher verliefen die Kanten nur **zwischen den Kunden**. In einem Leitungsnetz darf man aber an **Kreuzungen verzweigen, die selbst kein Kunde sind** - **Steinerknoten** -, und das kann den
 Baum deutlich kürzer machen. Gegeben ist ein Stadtplan (Kreuzungen und Straßen mit Länge) und eine Menge von **Terminals** (Depot und Kunden); gesucht ist der kürzeste Baum im Plan, der alle Terminals verbindet - mit beliebigen
-Zwischenknoten. Das **Steiner-Baum-Problem in Graphen** ist **NP-schwer**; der Spannbaum über die Terminals ist der Sonderfall ohne Steinerpunkte.
+Zwischenknoten. Das **Steiner-Baum-Problem in Graphen** ist **NP-schwer**; der Spannbaum über die Terminals ist der Sonderfall ohne Steinerknoten.
 
-Hier wird gemessen, **was Steinerpunkte sparen**, wie gut zwei klassische Heuristiken - **Kou-Markowsky-Berman** (MST im Metrik-Abschluss, Wege expandieren) und **Takahashi-Matsuyama** (der Baum wächst Terminal um Terminal) -
-und eine **Lokalsuche über Steinerpunkte** gegen das **exakte Optimum** (Dreyfus-Wagner, nur für wenige Terminals) abschneiden und was Sperrungen und Gruppierung ändern.
+Hier wird gemessen, **was Steinerknoten sparen**, wie gut zwei klassische Heuristiken - **Kou-Markowsky-Berman** (MST im Metrik-Abschluss, Wege expandieren) und **Takahashi-Matsuyama** (der Baum wächst Terminal um Terminal) -
+und eine **Lokalsuche über Steinerknoten** gegen das **exakte Optimum** (Dreyfus-Wagner, nur für wenige Terminals) abschneiden und was Sperrungen und Gruppierung ändern.
 """
 )
 
@@ -80,9 +80,9 @@ und eine **Lokalsuche über Steinerpunkte** gegen das **exakte Optimum** (Dreyfu
 with st.expander("💬 In einfachen Worten"):
     st.markdown(
         """
-Stellen Sie sich vor, mehrere Häuser eines Dorfes sollen an dieselbe Leitung. Jeder Straßenabschnitt, in dem Leitung liegt, kostet gleich viel. Verbindet man nur Haus mit Haus, wird das Netz länger als nötig. Darf sich die Leitung auch an einer Kreuzung **verzweigen**, an der gar kein Haus steht, teilen sich mehrere Häuser ein Stück Weg. Solche Kreuzungen heißen **Steinerpunkte**, das kürzeste Netz mit ihnen **Steiner-Baum**.
+Stellen Sie sich vor, mehrere Häuser eines Dorfes sollen an dieselbe Leitung. Jeder Straßenabschnitt, in dem Leitung liegt, kostet gleich viel. Verbindet man nur Haus mit Haus, wird das Netz länger als nötig. Darf sich die Leitung auch an einer Kreuzung **verzweigen**, an der gar kein Haus steht, teilen sich mehrere Häuser ein Stück Weg. Solche Kreuzungen heißen **Steinerknoten**, das kürzeste Netz mit ihnen **Steiner-Baum**.
 
-Die richtigen Steinerpunkte zu finden ist schwer. Die Demo legt drei Faustregeln neben die beste Lösung, die sich nur für wenige Anschlusspunkte ausrechnen lässt. Sie zeigt, wie viel das Verzweigen spart, wann es kaum etwas bringt (etwa wenn die Häuser in Gruppen liegen) und wo die Faustregeln danebenliegen. Sperrungen und Gruppierung lassen sich einstellen.
+Die richtigen Steinerknoten zu finden ist schwer. Die Demo legt drei Faustregeln neben die beste Lösung, die sich nur für wenige Anschlusspunkte ausrechnen lässt. Sie zeigt, wie viel das Verzweigen spart, wann es kaum etwas bringt (etwa wenn die Häuser in Gruppen liegen) und wo die Faustregeln danebenliegen. Sperrungen und Gruppierung lassen sich einstellen.
 
 [Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/steiner-tree-erklaert.html)
         """
@@ -96,10 +96,10 @@ st.caption(
 with st.expander("So funktionieren die Verfahren", expanded=True):
     st.markdown(
         """
-1. **Kernsatz:** jeder Steinerbaum ist ein Baum auf den Terminals **plus einer Menge X von Steinerpunkten**; das Optimum ist also der kürzeste Spannbaum des von Terminals + X induzierten Teilplans, über alle X. Die Aufgabe ist, ein gutes X zu finden.
+1. **Kernsatz:** jeder Steinerbaum ist ein Baum auf den Terminals **plus einer Menge X von Steinerknoten**; das Optimum ist also der kürzeste Spannbaum des von Terminals + X induzierten Teilplans, über alle X. Die Aufgabe ist, ein gutes X zu finden.
 2. **Kou-Markowsky-Berman (KMB):** Abstände zwischen den Terminals im Plan → Spannbaum darüber → jede Kante durch ihren kürzesten Weg im Plan ersetzen → Spannbaum der Vereinigung → Blätter, die keine Terminals sind, abschneiden. Garantie: höchstens 2 (1 − 1/t) x Optimum.
 3. **Takahashi-Matsuyama (TM):** der Baum startet an einem Terminal (hier dem Depot); in jedem Schritt wird das dem Baum nächste Terminal über den kürzesten Weg angehängt. Gleiche Garantie. **TM mit der besten Wurzel** probiert jedes Terminal als Start.
-4. **Lokalsuche:** vom besseren Start aus einen Steinerpunkt einfügen oder entfernen, wenn der Spannbaum des Teilplans dadurch kürzer wird.
+4. **Lokalsuche:** vom besseren Start aus einen Steinerknoten einfügen oder entfernen, wenn der Spannbaum des Teilplans dadurch kürzer wird.
 5. **Exakt (Dreyfus-Wagner):** dynamische Programmierung über alle Teilmengen der Terminals, Aufwand etwa 3^t x Kreuzungen - deshalb nur bis 13 Terminals.
         """
     )
@@ -127,13 +127,13 @@ with st.sidebar:
                     help="Stadtplan: gestörtes Gitter mit gesperrten Straßen. Lehrbuchbeispiel: vier Terminals im Plus auf 3 x 3, von Hand nachzurechnen.")
     if kind != "textbook":
         side = st.slider("Gittergröße (Kreuzungen je Seite)", *bounds("side_slider"), value=int(ss["side_slider"]), key="side_widget", on_change=store_from_widget, args=("side_slider",),
-                         help="Der Plan hat Seite x Seite Kreuzungen; je mehr Kreuzungen, desto mehr mögliche Steinerpunkte.")
+                         help="Der Plan hat Seite x Seite Kreuzungen; je mehr Kreuzungen, desto mehr mögliche Steinerknoten.")
         t = st.slider("Terminals t", *bounds("t_slider"), value=int(ss["t_slider"]), key="t_widget", on_change=store_from_widget, args=("t_slider",),
                       help=f"Depot und Kunden. Das exakte Optimum wird bis t = {C.N_EXACT} angeboten; darüber vergleicht die Demo die Heuristiken untereinander.")
         blocked = st.select_slider("Gesperrter Anteil der Straßen", options=list(C.BLOCKED_OPTIONS), value=float(ss["blocked_select"]), key="blocked_widget", on_change=store_from_widget, args=("blocked_select",),
                                    format_func=lambda v: f"{v:.0%}", help="Sperrungen machen direkte Wege umständlicher (der Plan bleibt zusammenhängend).")
         layout = st.radio("Lage der Terminals", options=list(C.LAYOUTS), format_func=lambda v: C.LAYOUT_LABELS[v], key="layout_widget", on_change=store_from_widget, args=("layout_select",),
-                          index=list(C.LAYOUTS).index(ss["layout_select"]), help="Gleichverteilt über den Plan oder in 2 bis 3 Gruppen (dann sparen Steinerpunkte kaum).")
+                          index=list(C.LAYOUTS).index(ss["layout_select"]), help="Gleichverteilt über den Plan oder in 2 bis 3 Gruppen (dann sparen Steinerknoten kaum).")
         seed = st.number_input("Zufalls-Seed der Instanz", *bounds("seed_input"), value=int(ss["seed_input"]), key="seed_widget", step=1, on_change=store_from_widget, args=("seed_input",))
         st.button("🎲 Neue Instanz generieren", width="stretch", on_click=randomize_seed)
     else:
@@ -157,7 +157,7 @@ step = st.select_slider("Schritt", options=list(STEP_LABELS), key="stn_step", fo
 
 if step == 1:
     st.markdown(f"**{inst.n} Kreuzungen**, **{inst.m} befahrbare Straßen**" + (f", {len(inst.blocked_edges)} gesperrt (rot gepunktet)" if inst.blocked_edges else "") +
-                f"; **{inst.t} Terminals** (Depot ⭐ und Kunden). Jede andere Kreuzung ist ein möglicher Steinerpunkt. Der Spannbaum über die Terminals (Abstände im Plan) kostet **{num(a.mst_cost)}**.")
+                f"; **{inst.t} Terminals** (Depot ⭐ und Kunden). Jede andere Kreuzung ist ein möglicher Steinerknoten. Der Spannbaum über die Terminals (Abstände im Plan) kostet **{num(a.mst_cost)}**.")
     st.plotly_chart(build_instance(inst), width="stretch", key="s1_map")
     st.caption("Blau = Terminal, grün = Depot; graue Linien = Straßen, rot gepunktet = gesperrte Straßen.")
 elif step == 2:
@@ -187,7 +187,7 @@ else:
     name = a.best_name if tree_key == "best" else tree_key
     if tree_key == "terminals":
         st.plotly_chart(build_tree(inst, [], [], a.closure), width="stretch", key="s3_terminals")
-        st.markdown(f"**Nur Terminals:** Kosten **{num(a.mst_cost)}** (Summe der Abstände im Plan) - die Basislinie ohne Steinerpunkte; die gestrichelten Linien sind Luftlinien, real folgt jede dem kürzesten Weg im Plan.")
+        st.markdown(f"**Nur Terminals:** Kosten **{num(a.mst_cost)}** (Summe der Abstände im Plan) - die Basislinie ohne Steinerknoten; die gestrichelten Linien sind Luftlinien, real folgt jede dem kürzesten Weg im Plan.")
     elif name not in a.sols:
         st.warning(f"{C.TREE_LABELS.get(tree_key, tree_key)}: das exakte Verfahren wird nur bis t = {C.N_EXACT} Terminals angeboten (hier t = {inst.t}).")
         st.plotly_chart(build_tree(inst, best.edges, best.steiner), width="stretch", key="s3_none")
@@ -205,7 +205,7 @@ st.markdown("---")
 
 # --- Kennzahlen --------------------------------------------------------------------------------------------------------------------------------
 
-st.markdown("## ⚙️ Was sparen Steinerpunkte?")
+st.markdown("## ⚙️ Was sparen Steinerknoten?")
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Ersparnis", f"{a.saving(a.best_name):.2f} %", delta=f"Fund: {C.TREE_LABELS.get(a.best_name, a.best_name)}", delta_color="off")
 m2.metric("Verzweigungen", str(a.n_branch(a.best_name)), delta=f"{len(best.steiner)} Steinerknoten", delta_color="off")
@@ -222,14 +222,14 @@ st.markdown("---")
 base = replace(settings, seed=0)
 if kind != "textbook":
     st.subheader("🎲 Wie gut sind die Verfahren?")
-    st.caption("50 Instanzen mit den Einstellungen der Seitenleiste (nur der Seed wechselt): wie oft trifft jedes Verfahren den besten Baum, wie groß ist die Lücke, wie oft sparen Steinerpunkte überhaupt?")
+    st.caption("50 Instanzen mit den Einstellungen der Seitenleiste (nur der Seed wechselt): wie oft trifft jedes Verfahren den besten Baum, wie groß ist die Lücke, wie oft sparen Steinerknoten überhaupt?")
     if st.button("Qualitäts-Experiment über 50 Instanzen (dauert einige Sekunden)", key="quality_start"):
         ss["quality_done"] = ss.get("quality_done", set()) | {base}
     if base in ss.get("quality_done", set()):
         with st.spinner("Rechne..."):
             q = _quality(base)
         q1, q2, q3, q4 = st.columns(4)
-        q1.metric("Steinerpunkte sparen", f"{q['saves_share']:.0f} %", delta=f"im Mittel {q['saving_mean']:.1f} %", delta_color="off")
+        q1.metric("Steinerknoten sparen", f"{q['saves_share']:.0f} %", delta=f"im Mittel {q['saving_mean']:.1f} %", delta_color="off")
         q2.metric("KMB optimal", f"{q['kmb_optimal']:.0f} %", delta=f"mittlere Lücke {q['kmb_gap_mean']:.2f} %", delta_color="off")
         q3.metric("TM (Depot) optimal", f"{q['tm_optimal']:.0f} %", delta=f"mittlere Lücke {q['tm_gap_mean']:.2f} %", delta_color="off")
         q4.metric("Lokalsuche optimal", f"{q['ls_optimal']:.0f} %", delta=f"mittlere Lücke {q['ls_gap_mean']:.2f} %", delta_color="off")
@@ -278,12 +278,12 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Steinerpunkte sparen viel** | Im Mittel 8,6 % und in 92 % der Instanzen etwas (Plan 8 x 8, 7 Terminals), im Einzelfall bis 20,5 %; in Gruppen sparen sie nur in 50 % der Fälle, im Mittel 2,1 %. | - |
+| **Steinerknoten sparen viel** | Im Mittel 8,6 % und in 92 % der Instanzen etwas (Plan 8 x 8, 7 Terminals), im Einzelfall bis 20,5 %; in Gruppen sparen sie nur in 50 % der Fälle, im Mittel 2,1 %. | - |
 | **KMB reicht** | Er ist bei 7 Terminals nur in 26 % der Instanzen optimal (mittlere Lücke 5,12 %, größte 20,11 %); Takahashi-Matsuyama mit Depot als Wurzel liegt im Mittel bei 3,21 % Lücke, mit der besten Wurzel bei 1,18 %. | Lokalsuche, Reduktionen, Branch-and-Cut (SCIP-Jack, nicht gebaut) |
 | **Die Lokalsuche findet das Optimum** | Nein: sie ist bei 7 Terminals in 62 % der Instanzen optimal (größte Lücke 6,18 %); Einfügen und Entfernen einzelner Knoten reicht nicht für jede Umgehung. | Stärkere Nachbarschaften (nicht gebaut) |
 | **Exakt lösbar** | Nur bis 13 Terminals (Dreyfus-Wagner, Aufwand etwa 3^t); darüber vergleicht die Demo die Heuristiken nur untereinander. Der Stand der Technik löst Steiner-Bäume mit tausenden Terminals über Reduktionen und Branch-and-Cut. | SCIP-Jack, PACE 2018 (nicht gebaut) |
-| **Graph statt freier Ebene** | Steinerpunkte sind hier nur Kreuzungen des Plans; das euklidische Steiner-Problem mit frei wählbaren Punkten ist ein anderes (Verhältnis 2/√3 statt 3/2). | - |
-| **Synthetisches Modell** | Gestörtes Gitter, Länge als einzige Kosten, keine Kapazität, keine Steinerpunkt-Kosten. | Echte Netze |
+| **Graph statt freier Ebene** | Steinerknoten sind hier nur Kreuzungen des Plans; das euklidische Steiner-Problem mit frei wählbaren Punkten ist ein anderes (Verhältnis 2/√3 statt 3/2). | - |
+| **Synthetisches Modell** | Gestörtes Gitter, Länge als einzige Kosten, keine Kapazität, keine Steinerknoten-Kosten. | Echte Netze |
 """
 )
 
@@ -293,15 +293,15 @@ with st.expander("📐 Mathematische Formulierung"):
     # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/steiner-tree-erklaert.json, nicht von Hand ändern)
     st.markdown(
         r"""
-**Lesehilfe.** Gegeben ist ein Stadtplan als Graph aus Kreuzungen und Straßen mit Längen sowie eine Menge von Anschlusspunkten (Terminals). Gesucht ist der kürzeste Baum im Plan, der alle Terminals verbindet und beliebige Kreuzungen als Zwischenknoten nutzen darf.
+**Lesehilfe.** Gegeben ist ein Stadtplan als Graph aus Kreuzungen und Straßen mit Längen sowie eine Menge von Anschlusspunkten (Terminals). Gesucht ist der kürzeste Baum im Plan, der alle Terminals verbindet und beliebige Kreuzungen als Steinerknoten nutzen darf.
 
 | Symbol | Bedeutung |
 |---|---|
 | $G=(V,E)$ | Plan mit Kreuzungen $V$ und Straßen $E$ |
 | $T$, $t$ | Menge der Terminals (Depot und Kunden) und ihre Zahl |
-| $X$ | Menge der Steinerpunkte, also der genutzten Kreuzungen ohne Terminal |
-| $G[T \cup X]$ | Teilplan, der nur die Kreuzungen aus $T$ und $X$ und die Straßen zwischen ihnen enthält |
-| $\mathrm{MST}(\cdot)$ | Länge des kürzesten Spannbaums des genannten Teilplans |
+| $X$ | Menge der Steinerknoten, also der genutzten Kreuzungen ohne Terminal |
+| $G[T \cup X]$ | induzierter Teilgraph, der nur die Kreuzungen aus $T$ und $X$ und die Straßen zwischen ihnen enthält |
+| $\mathrm{MST}(\cdot)$ | Länge des minimalen Spannbaums des genannten Teilgraphen |
 | $\mathrm{OPT}$ | Länge des kürzesten Steinerbaums (das Optimum) |
 | $D[S][v]$ | kürzester Baum, der die Terminals in $S$ und die Kreuzung $v$ verbindet |
 | $d(u,v)$ | kürzester Abstand zweier Kreuzungen im Plan |

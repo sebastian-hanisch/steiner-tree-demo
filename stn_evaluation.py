@@ -1,6 +1,6 @@
-"""Auswertung: was sparen Steinerpunkte gegenüber dem Spannbaum über die Terminals, und wie gut sind die Verfahren?
+"""Auswertung: was sparen Steinerknoten gegenüber dem Spannbaum über die Terminals, und wie gut sind die Verfahren?
 
-Verfahren auf derselben Instanz: die Basislinie "nur Terminals" (MST im Metrik-Abschluss über die Terminals), Kou-Markowsky-Berman (KMB), Takahashi-Matsuyama (TM mit dem Depot = kleinstes Terminal als Wurzel, TMR mit der besten Wurzel), Lokalsuche über Steinerpunkte
+Verfahren auf derselben Instanz: die Basislinie "nur Terminals" (MST im Metrik-Abschluss über die Terminals), Kou-Markowsky-Berman (KMB), Takahashi-Matsuyama (TM mit dem Depot = kleinstes Terminal als Wurzel, TMR mit der besten Wurzel), Lokalsuche über Steinerknoten
 (vom besseren Start aus KMB/TM) und - für kleine Terminalzahlen - exakt (Dreyfus-Wagner). Alles ist deterministisch: Kennzahlen laufen über 5 feste Instanzen (Seeds 100000-100004), Median mit 10./90. Perzentil.
 
 - **Ersparnis** (`saving_*`) = 1 - Kosten / Kosten der Basislinie "nur Terminals", in Prozent.
@@ -159,7 +159,7 @@ def sweep(param, base=Settings(), values=None):
 
 def quality(base, seeds=C.FEAS_SEEDS):
     """Wie gut sind die Verfahren? Über `seeds` Instanzen mit den Einstellungen von `base` (nur der Seed wechselt): Anteil, in dem KMB, TM, TMR und die Lokalsuche den besten Baum treffen, mittlere und größte Lücke,
-    größtes und mittleres Steiner-Verhältnis, Anteil der Instanzen, in denen Steinerpunkte etwas sparen, Garantieverletzungen (müssen 0 sein)."""
+    größtes und mittleres Steiner-Verhältnis, Anteil der Instanzen, in denen Steinerknoten etwas sparen, Garantieverletzungen (müssen 0 sein)."""
     an = [analyse(replace(base, seed=seed)) for seed in seeds]
     m = len(an)
     out = {"n_runs": m, "exact_used": all(a.proved for a in an), "ratio_max": float(max(a.ratio for a in an)), "ratio_mean": float(np.mean([a.ratio for a in an])),
