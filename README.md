@@ -4,7 +4,7 @@
 
 Achtes Stück der **Spannbaum-Reihe** der "Konzepte"-Reihe für die Website "Sebastian Hanisch – Operations Research und Machine Learning". Bisher verliefen die Kanten nur **zwischen den Kunden**. In einem Leitungsnetz darf man aber an **Kreuzungen verzweigen, die selbst kein Kunde sind** - **Steinerknoten** -, und das kann den Baum kürzer machen. Gegeben ist ein Stadtplan (Kreuzungen, Straßen mit Länge, ein Teil der Straßen gesperrt) und eine Menge von **Terminals** (Depot und Kunden); gesucht ist der kürzeste Baum im Plan, der alle Terminals verbindet - mit beliebigen Zwischenknoten. Das **Steiner-Baum-Problem in Graphen** ist **NP-schwer**; der Spannbaum über die Terminals (mit den Abständen im Plan) ist der Sonderfall ohne Steinerknoten und dient als **Basislinie**. Die Demo misst, **was Steinerknoten sparen**, wie gut **Kou-Markowsky-Berman** (KMB), **Takahashi-Matsuyama** (TM) und eine **Lokalsuche über Steinerknoten** gegen das **exakte Optimum** (**Dreyfus-Wagner**, nur für wenige Terminals) abschneiden und was Sperrungen und Gruppierung ändern. Der Kernsatz macht das Optimum überprüfbar: jeder Steinerbaum ist ein Baum auf Terminals plus einer Menge X von Steinerknoten, also ist **OPT = min über X von MST(G[T ∪ X])** (MST des induzierten Teilgraphen).
 
-**Einordnung in die Reihe:** die Reihe hat elf Stücke, alle sind gebaut, dies ist das achte:
+**Einordnung in die Reihe:** die Reihe hat dreizehn Stücke, alle sind gebaut, dies ist das achte:
 
 ```
 Kruskal (Wurzel)                                                                           [gebaut: kruskal-demo]
@@ -15,8 +15,10 @@ Kruskal (Wurzel)                                                                
  ├─ Bottleneck-/Grad-/Hop-beschränkter Spannbaum                                           [gebaut: constrained-mst-demo]
  │    └─ Kapazitierter MST                                                                 [gebaut: cmst-demo]
  ├─ Steiner-Baum                                                                           [DIESES STÜCK]
- │    └─ Prize-Collecting Steiner-Baum                                                     [gebaut: pcst-demo]
+ │    ├─ Prize-Collecting Steiner-Baum                                                     [gebaut: pcst-demo]
+ │    └─ Euklidischer Steinerbaum (freie Punkte in der Ebene)                              [gebaut: euklidischer-steinerbaum-demo]
  ├─ MST-Sensitivität & dynamischer MST                                                     [gebaut: mst-sensitivity-demo]
+ ├─ Verteilbaum (wann der billigste Spannbaum der falsche Baum ist)                        [gebaut: verteilbaum-demo]
  └─ Zufällige Spannbäume & Kirchhoff                                                       [gebaut: random-spanning-tree-demo]
 ```
 
@@ -71,7 +73,7 @@ Das **Lehrbuchbeispiel** ist von Hand nachzurechnen: Terminals W, E, S, N um die
 - **Kou-Markowsky-Berman** (`kmb`): MST im Metrik-Abschluss → jede Kante durch einen kürzesten Weg ersetzen → MST der Vereinigung der Wege → Nicht-Terminal-Blätter abschneiden. Garantie höchstens 2 (1 − 1/t) x Optimum.
 - **Takahashi-Matsuyama** (`takahashi_matsuyama`): Start am Depot (kleinstes Terminal); in jedem Schritt das dem Baum nächste Terminal über den kürzesten Weg anhängen (Gleichstand: kleinster Abstand, dann kleinstes Terminal, dann kleinster Baumknoten). `best_takahashi_matsuyama` probiert jedes Terminal als Start und nimmt das billigste Ergebnis (TMR). Dieselbe Garantie.
 - **Lokalsuche** (`local_search`): Start = Steinerknoten des besten der drei Heuristik-Ergebnisse; Kosten(X) = beschnittener MST des von T ∪ X induzierten Teilgraphen; beste Verbesserung durch Einfügen eines Nachbarknotens oder Entfernen eines Steinerknotens, streng fallend.
-- **Exakt** (`dreyfus_wagner`): dynamische Programmierung über die Teilmengen der ersten t − 1 Terminals mit dem letzten als Wurzel: `D[S][v] = min_u (min_{A+B=S} D[A][u] + D[B][u]) + d(u, v)`, numpy-vektorisiert über die Kreuzungen; Rückverfolgung zum Baum, der Baum gleich dem DP-Wert (Test). Wird bis t = 13 angeboten.
+- **Exakt** (`dreyfus_wagner`): dynamische Programmierung über die Teilmengen der ersten t − 1 Terminals mit dem letzten als Wurzel: `D[S][v] = min_u (min_{A+B=S, A und B nicht leer} (D[A][u] + D[B][u]) + d(u, v))`, numpy-vektorisiert über die Kreuzungen; Rückverfolgung zum Baum, der Baum gleich dem DP-Wert (Test). Wird bis t = 13 angeboten.
 - **Verzweigung** = Nicht-Terminal-Knoten mit Grad ≥ 3 im Baum; die übrigen Steinerknoten sind Durchgang.
 
 ## Was nicht funktioniert hat / Grenzen
@@ -80,8 +82,8 @@ Das **Lehrbuchbeispiel** ist von Hand nachzurechnen: Terminals W, E, S, N um die
 - **Erwartung "TM ist KMB überlegen" - nur mit dem richtigen Start:** mit dem Depot als Wurzel ist TM in 40 % der Instanzen besser, aber in 10 % schlechter als KMB (Preset "KMB schlägt Takahashi-Matsuyama": +4,63 % gegen +14,35 %); erst die beste Wurzel macht TM stark (56 % optimal). Im ersten Entwurf dieser Demo zählte nur TM mit bester Wurzel - dann schlug KMB TM in keiner der untersuchten Instanzen; das lag an t Versuchen gegen einen (unfairer Vergleich), deshalb hier beides.
 - **Erwartung "die Lokalsuche schließt die Lücke" - widerlegt:** sie verbessert den Start nur in 6 % (t = 7) bzw. 22 % (t = 11) der Instanzen und bleibt bei großen Plänen um bis zu 2,3 % über dem Optimum (Preset "Lokalsuche bleibt hängen": +8,71 %). Einfügen und Entfernen einzelner Knoten reicht nicht, wenn erst ein ganzer Umweg gleichzeitig entfällt.
 - **Erwartung "mehr Sperrungen, mehr Ersparnis" - nur im Trend:** 6,7/14,3/11,4/15,4/18,0 % bei 0 bis 40 %, nicht monoton (5 Instanzen je Wert).
-- **Steinerknoten sind hier nur Kreuzungen (Graph-Steiner):** das euklidische Steiner-Problem mit frei wählbaren Punkten in der Ebene ist ein anderes (bekannte Konstante 2/√3 ≈ 1,155 - hier weder gebaut noch nachgemessen); die Schranke 3/2 (Hwang 1976) gilt für das rechtwinklige Gitter und wird nur auf dem ungestörten Gitter geprüft (höchstens 1,40 in 300 Instanzen).
-- **Exakt ist klein:** Dreyfus-Wagner wächst mit 3^t und wird bis t = 13 angeboten; der Stand der Technik (Reduktionen, Branch-and-Cut, SCIP-Jack, PACE 2018) löst Instanzen mit tausenden Terminals - nicht gebaut. Auch die LP-Verfahren von Byrka, Grandoni, Rothvoß und Sanità (2013, Näherungsgüte ln 4 + ε ≈ 1,39) sind nur genannt. Aufschläge bei t > 13 sind Abstände zwischen Heuristiken, keine Lücken zum Optimum.
+- **Steinerknoten sind hier nur Kreuzungen (Graph-Steiner):** das euklidische Steiner-Problem mit frei wählbaren Punkten in der Ebene ist ein anderes (dort wird nach der Vermutung von Gilbert und Pollak der Spannbaum höchstens 2/√3 ≈ 1,155-mal so lang wie der Steiner-Baum; bewiesen ist das nicht, Teplitskaya 2025; hier weder gebaut noch nachgemessen); die Schranke 3/2 (Hwang 1976) gilt für das rechtwinklige Gitter und wird nur auf dem ungestörten Gitter geprüft (höchstens 1,40 in 300 Instanzen).
+- **Exakt ist klein:** Dreyfus-Wagner wächst mit 3^t und wird bis t = 13 angeboten; spezialisierte Löser mit Reduktionen und Branch-and-Cut (SCIP-Jack) haben laut Rehfeldt (2021) Instanzen von Steinerbaum-Problemen (auch verwandten Varianten) mit bis zu 10 Millionen Kanten gelöst - nicht gebaut. Auch das LP-Verfahren von Byrka, Grandoni, Rothvoß und Sanità (2013, Näherungsgüte 1,39, zitiert nach Rehfeldt 2021) ist nur genannt. Aufschläge bei t > 13 sind Abstände zwischen Heuristiken, keine Lücken zum Optimum.
 - **Synthetisches Modell:** gestörtes Gitter, Länge als einzige Kosten, keine Kapazität, keine Kosten für Steinerknoten; 5 feste Instanzen je Wert für die Sweeps, 50 für die Verteilungen.
 - **Nachfolger (inzwischen gebaut):** Prize-Collecting Steiner-Baum (`pcst-demo`), Sensitivität (`mst-sensitivity-demo`), zufällige Spannbäume (`random-spanning-tree-demo`).
 
@@ -106,6 +108,14 @@ python -m pytest tests -v
 ```
 
 ## Literatur
+
+Gelesen (in Teilen):
+
+- Rehfeldt, D. (2021). *Faster algorithms for Steiner tree and related problems: From theory to practice.* Dissertation, TU Berlin ([Repositorium des ZIB](https://opus4.kobv.de/opus4-zib/files/8514/dissertation_rehfeldt.pdf)).
+- Kahng, A. B., & Robins, G. (1990). *A new class of Steiner tree heuristics with good performance: the iterated 1-Steiner approach* ([Autorenseite](https://www.cs.virginia.edu/~robins/papers/A_New_Class_of_Steiner_Tree_Heuristics_with_Good_Performance_the_Iterated_1_Steiner_Approach.pdf)).
+- Teplitskaya, Y. (2025). *Open problems on Steiner trees and maximal distance minimizers* ([arXiv:2511.18217](https://arxiv.org/abs/2511.18217)).
+
+Originalarbeiten, nicht selbst gelesen; die Angaben zu ihnen stützen sich auf Rehfeldt und auf Kahng und Robins:
 
 - Takahashi, H., & Matsuyama, A. (1980). *An approximate solution for the Steiner problem in graphs.* Mathematica Japonica 24(6), 573–577.
 - Kou, L., Markowsky, G., & Berman, L. (1981). *A fast algorithm for Steiner trees.* Acta Informatica 15, 141–145.

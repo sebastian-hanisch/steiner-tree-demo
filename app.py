@@ -281,8 +281,8 @@ st.markdown(
 | **Steinerknoten sparen viel** | Im Mittel 8,6 % und in 92 % der Instanzen etwas (Plan 8 x 8, 7 Terminals), im Einzelfall bis 20,5 %; in Gruppen sparen sie nur in 50 % der Fälle, im Mittel 2,1 %. | - |
 | **KMB reicht** | Er ist bei 7 Terminals nur in 26 % der Instanzen optimal (mittlere Lücke 5,12 %, größte 20,11 %); Takahashi-Matsuyama mit Depot als Wurzel liegt im Mittel bei 3,21 % Lücke, mit der besten Wurzel bei 1,18 %. | Lokalsuche, Reduktionen, Branch-and-Cut (SCIP-Jack, nicht gebaut) |
 | **Die Lokalsuche findet das Optimum** | Nein: sie ist bei 7 Terminals in 62 % der Instanzen optimal (größte Lücke 6,18 %); Einfügen und Entfernen einzelner Knoten reicht nicht für jede Umgehung. | Stärkere Nachbarschaften (nicht gebaut) |
-| **Exakt lösbar** | Nur bis 13 Terminals (Dreyfus-Wagner, Aufwand etwa 3^t); darüber vergleicht die Demo die Heuristiken nur untereinander. Der Stand der Technik löst Steiner-Bäume mit tausenden Terminals über Reduktionen und Branch-and-Cut. | SCIP-Jack, PACE 2018 (nicht gebaut) |
-| **Graph statt freier Ebene** | Steinerknoten sind hier nur Kreuzungen des Plans; das euklidische Steiner-Problem mit frei wählbaren Punkten ist ein anderes (Verhältnis 2/√3 statt 3/2). | - |
+| **Exakt lösbar** | Nur bis 13 Terminals (Dreyfus-Wagner, Aufwand etwa 3^t); darüber vergleicht die Demo die Heuristiken nur untereinander. Spezialisierte Löser mit Reduktionen und Branch-and-Cut haben laut Rehfeldt (2021) Instanzen von Steinerbaum-Problemen (auch verwandten Varianten) mit bis zu 10 Millionen Kanten gelöst. | SCIP-Jack (nicht gebaut) |
+| **Graph statt freier Ebene** | Steinerknoten sind hier nur Kreuzungen des Plans; das euklidische Steiner-Problem mit frei wählbaren Punkten ist ein anderes (dort wird vermutet, dass der Spannbaum höchstens 2/√3-mal so lang ist wie der Steiner-Baum; bewiesen ist das nicht). | - |
 | **Synthetisches Modell** | Gestörtes Gitter, Länge als einzige Kosten, keine Kapazität, keine Steinerknoten-Kosten. | Echte Netze |
 """
 )
@@ -313,16 +313,18 @@ with st.expander("📐 Mathematische Formulierung"):
     st.markdown(
         r"""
 **Problem.** Gegeben ein zusammenhängender Graph $G = (V, E)$ mit Längen $c_e > 0$ und Terminals $T \subseteq V$. Gesucht ist ein Baum $S \subseteq E$ minimaler Länge, dessen Knotenmenge $T$ enthält. Für $|T| = |V|$ ist es der
-MST, für $|T| = 2$ der kürzeste Weg, dazwischen ist es NP-schwer.
+MST, für $|T| = 2$ der kürzeste Weg; im Allgemeinen ist es NP-schwer.
 
 **Kernsatz.** $\mathrm{OPT} = \min_{X \subseteq V \setminus T} \mathrm{MST}\big(G[T \cup X]\big)$: jeder Steinerbaum ist ein Baum auf $T \cup X$ für seine Menge $X$ von Steinerknoten, und der billigste Baum auf einer festen Knotenmenge ist der MST des induzierten Teilgraphen.
 
 **Garantie.** KMB und Takahashi-Matsuyama liefern höchstens $2 (1 - 1/t)$ mal das Optimum; der Spannbaum über den Metrik-Abschluss der Terminals ist höchstens $2$ mal so lang wie der Steinerbaum, im rechtwinkligen Gitter der
-Ebene höchstens $3/2$ mal (Hwang 1976).
+Ebene höchstens $3/2$ mal (Hwang 1976, zitiert nach Kahng und Robins 1990).
 
-**Exakt.** Dreyfus-Wagner: $D[S][v]$ = kürzester Baum, der die Terminals in $S$ und den Knoten $v$ verbindet; $D[S][v] = \min_u \big( \min_{A \cup B = S} D[A][u] + D[B][u] \big) + d(u, v)$. Aufwand $O(3^{t} n + 2^{t} n^2)$.
+**Exakt.** Dreyfus-Wagner: $D[S][v]$ = kürzester Baum, der die Terminals in $S$ und den Knoten $v$ verbindet; $D[S][v] = \min_u \big( \min_{\emptyset \ne A \subsetneq S} ( D[A][u] + D[S \setminus A][u] ) + d(u, v) \big)$ mit $D[\{s\}][v] = d(s, v)$. Aufwand $O(3^{t} n + 2^{t} n^2)$.
 
-**Literatur.** Takahashi, H., & Matsuyama, A. (1980). *An approximate solution for the Steiner problem in graphs.* Mathematica Japonica 24(6), 573-577. Kou, L., Markowsky, G., & Berman, L. (1981). *A fast algorithm for Steiner trees.*
+**Literatur.** Gelesen (in Teilen): Rehfeldt, D. (2021). *Faster algorithms for Steiner tree and related problems.* Dissertation, TU Berlin. Kahng, A. B., & Robins, G. (1990). *A new class of Steiner tree heuristics with good performance.* Teplitskaya, Y. (2025). *Open problems on Steiner trees and maximal distance minimizers.* arXiv:2511.18217.
+
+Die folgenden Originalarbeiten sind nicht selbst gelesen; die Angaben zu ihnen stützen sich auf Rehfeldt und auf Kahng und Robins: Takahashi, H., & Matsuyama, A. (1980). *An approximate solution for the Steiner problem in graphs.* Mathematica Japonica 24(6), 573-577. Kou, L., Markowsky, G., & Berman, L. (1981). *A fast algorithm for Steiner trees.*
 Acta Informatica 15, 141-145. Dreyfus, S. E., & Wagner, R. A. (1971). *The Steiner problem in graphs.* Networks 1(3), 195-207. Hwang, F. K. (1976). *On Steiner minimal trees with rectilinear distance.* SIAM Journal on Applied Mathematics 30(1),
 104-114. Byrka, J., Grandoni, F., Rothvoß, T., & Sanità, L. (2013). *Steiner tree approximation via iterative randomized rounding.* Journal of the ACM 60(1) (nur genannt, nicht gebaut).
 
